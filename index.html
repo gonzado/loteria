@@ -3,1773 +3,358 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Controlador de Lotería de Navidad</title>
+    <title>🎯 Controlador de Lotería de Navidad</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-    <style>
-        :root {
-            --primary-color: #c62828;
-            --primary-dark: #8e0000;
-            --primary-light: #ff5f52;
-            --secondary-color: #2e7d32;
-            --secondary-dark: #005005;
-            --secondary-light: #60ad5e;
-            --background-color: #f5f5f5;
-            --card-color: #ffffff;
-            --text-primary: #212121;
-            --text-secondary: #757575;
-            --border-color: #e0e0e0;
-            --success-color: #4caf50;
-            --warning-color: #ff9800;
-            --danger-color: #f44336;
-            --info-color: #2196f3;
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --border-radius: 12px;
-            --safe-area-inset-bottom: env(safe-area-inset-bottom, 20px);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-        }
-
-        body {
-            background-color: var(--background-color);
-            color: var(--text-primary);
-            line-height: 1.6;
-            padding-bottom: calc(40px + var(--safe-area-inset-bottom));
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 16px;
-        }
-
-        @supports (padding: max(0px)) {
-            .container {
-                padding-left: max(16px, env(safe-area-inset-left));
-                padding-right: max(16px, env(safe-area-inset-right));
-            }
-        }
-
-        header {
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
-            color: white;
-            padding: 1.5rem 0;
-            text-align: center;
-            margin-bottom: 1.5rem;
-            box-shadow: var(--shadow);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-
-        h1 {
-            font-size: 1.8rem;
-            margin-bottom: 0.5rem;
-            font-weight: 700;
-        }
-
-        h2 {
-            font-size: 1.4rem;
-            margin-bottom: 1rem;
-            color: var(--primary-color);
-            padding-bottom: 0.5rem;
-            font-weight: 600;
-        }
-
-        h3 {
-            font-size: 1.2rem;
-            margin-bottom: 0.8rem;
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 1.5rem;
-            background-color: var(--card-color);
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .hero p {
-            font-size: 1rem;
-            color: var(--text-secondary);
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .section {
-            background-color: var(--card-color);
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            padding: 1.2rem;
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .form-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            margin-bottom: 0.8rem;
-        }
-
-        .form-group {
-            flex: 1;
-            min-width: 100%;
-        }
-
-        @media (min-width: 768px) {
-            .form-group {
-                min-width: calc(50% - 0.8rem);
-            }
-        }
-
-        label {
-            display: block;
-            margin-bottom: 0.4rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            font-size: 0.9rem;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 0.8rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: all 0.2s;
-            background-color: white;
-            -webkit-appearance: none;
-            appearance: none;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.8rem 1.2rem;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            touch-action: manipulation;
-            min-height: 44px;
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover, .btn-primary:active {
-            background-color: var(--primary-dark);
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-
-        .btn-secondary:hover, .btn-secondary:active {
-            background-color: var(--secondary-dark);
-            transform: translateY(-1px);
-        }
-
-        .btn-danger {
-            background-color: var(--danger-color);
-            color: white;
-        }
-
-        .btn-danger:hover, .btn-danger:active {
-            background-color: #d32f2f;
-            transform: translateY(-1px);
-        }
-
-        .btn-success {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .btn-success:hover, .btn-success:active {
-            background-color: #388e3c;
-            transform: translateY(-1px);
-        }
-
-        .btn-warning {
-            background-color: var(--warning-color);
-            color: white;
-        }
-
-        .btn-warning:hover, .btn-warning:active {
-            background-color: #f57c00;
-            transform: translateY(-1px);
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-top: 1rem;
-        }
-
-        .btn-group .btn {
-            flex: 1;
-            min-width: 120px;
-        }
-
-        .table-container {
-            overflow-x: auto;
-            margin-top: 1rem;
-            -webkit-overflow-scrolling: touch;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 700px;
-        }
-
-        th, td {
-            padding: 0.7rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 0.9rem;
-        }
-
-        th {
-            background-color: #f9f9f9;
-            font-weight: 600;
-            color: var(--text-primary);
-            position: sticky;
-            top: 0;
-        }
-
-        tr:hover {
-            background-color: #f5f5f5;
-        }
-
-        .actions-cell {
-            display: flex;
-            gap: 0.4rem;
-            white-space: nowrap;
-        }
-
-        .btn-icon {
-            padding: 0.4rem 0.6rem;
-            font-size: 0.85rem;
-            min-height: auto;
-        }
-
-        .stats-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 0.8rem;
-            margin-top: 1rem;
-        }
-
-        .stat-card {
-            background-color: #f9f9f9;
-            border-radius: var(--border-radius);
-            padding: 1rem;
-            text-align: center;
-            border-left: 4px solid var(--primary-color);
-            cursor: help;
-            position: relative;
-            transition: transform 0.2s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .stat-card.tooltip-active .stat-tooltip {
-            display: block;
-        }
-
-        .stat-value {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin: 0.3rem 0;
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            line-height: 1.3;
-        }
-
-        .stat-tooltip {
-            display: none;
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: rgba(0, 0, 0, 0.9);
-            color: white;
-            padding: 0.8rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            width: 200px;
-            z-index: 1000;
-            margin-bottom: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            line-height: 1.4;
-        }
-
-        .stat-tooltip:after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border: 6px solid transparent;
-            border-top-color: rgba(0, 0, 0, 0.9);
-        }
-
-        .positive {
-            color: var(--success-color) !important;
-        }
-
-        .negative {
-            color: var(--danger-color) !important;
-        }
-
-        .neutral {
-            color: var(--warning-color) !important;
-        }
-
-        .prizes-info {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            background-color: #f8f9fa;
-            padding: 1rem;
-            border-radius: var(--border-radius);
-            margin-top: 1rem;
-            border-left: 4px solid var(--info-color);
-        }
-
-        .prizes-info summary {
-            font-weight: 600;
-            color: var(--info-color);
-            cursor: pointer;
-            padding: 0.5rem 0;
-            list-style: none;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .prizes-info summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .prizes-info summary:after {
-            content: '▶';
-            transition: transform 0.2s;
-            font-size: 0.8rem;
-        }
-
-        .prizes-info[open] summary:after {
-            transform: rotate(90deg);
-        }
-
-        .prizes-table {
-            font-size: 0.8rem;
-            margin-top: 0.8rem;
-            width: 100%;
-        }
-
-        .prizes-table th, .prizes-table td {
-            padding: 0.5rem;
-            font-size: 0.75rem;
-        }
-
-        .footer-actions {
-            display: flex;
-            justify-content: center;
-            gap: 0.8rem;
-            margin-top: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .alert {
-            padding: 0.9rem;
-            border-radius: var(--border-radius);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .alert-success {
-            background-color: #e8f5e9;
-            color: var(--success-color);
-            border-left: 4px solid var(--success-color);
-        }
-
-        .alert-danger {
-            background-color: #ffebee;
-            color: var(--danger-color);
-            border-left: 4px solid var(--danger-color);
-        }
-
-        .alert-warning {
-            background-color: #fff3e0;
-            color: var(--warning-color);
-            border-left: 4px solid var(--warning-color);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 2rem;
-            color: var(--text-secondary);
-        }
-
-        .empty-state i {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            color: var(--border-color);
-        }
-
-        .number-badge {
-            display: inline-block;
-            background-color: var(--primary-color);
-            color: white;
-            padding: 0.2rem 0.5rem;
-            border-radius: 16px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            font-family: 'Courier New', monospace;
-            letter-spacing: 1px;
-        }
-
-        /* Mobile optimizations */
-        @media (max-width: 767px) {
-            h1 {
-                font-size: 1.5rem;
-            }
-            
-            h2 {
-                font-size: 1.2rem;
-            }
-            
-            .section {
-                padding: 1rem;
-                margin-bottom: 1rem;
-            }
-            
-            .btn-group {
-                flex-direction: column;
-            }
-            
-            .btn-group .btn {
-                width: 100%;
-            }
-            
-            .stats-container {
-                grid-template-columns: 1fr;
-            }
-            
-            .stat-card {
-                padding: 0.8rem;
-            }
-            
-            .stat-value {
-                font-size: 1.3rem;
-            }
-            
-            .stat-tooltip {
-                width: calc(100vw - 40px);
-                left: 0;
-                transform: none;
-                margin-left: 0;
-            }
-            
-            .stat-tooltip:after {
-                left: 20px;
-            }
-            
-            /* Better touch targets */
-            input, textarea, select, .btn {
-                font-size: 16px; /* Prevents iOS zoom on focus */
-            }
-            
-            /* iOS specific fixes */
-            @supports (-webkit-touch-callout: none) {
-                body {
-                    padding-bottom: calc(40px + env(safe-area-inset-bottom));
-                }
-                
-                .btn {
-                    min-height: 44px; /* Apple's recommended minimum touch target */
-                }
-            }
-        }
-
-        /* Dark mode support */
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --background-color: #121212;
-                --card-color: #1e1e1e;
-                --text-primary: #ffffff;
-                --text-secondary: #b0b0b0;
-                --border-color: #333333;
-                --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-            }
-            
-            .stat-card, th {
-                background-color: #2d2d2d;
-            }
-            
-            tr:hover {
-                background-color: #2d2d2d;
-            }
-            
-            .prizes-info {
-                background-color: #2d2d2d;
-            }
-            
-            .stat-tooltip {
-                background-color: rgba(45, 45, 45, 0.95);
-            }
-            
-            .stat-tooltip:after {
-                border-top-color: rgba(45, 45, 45, 0.95);
-            }
-        }
-
-        /* Swipe to delete for mobile */
-        .swipe-container {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .swipe-actions {
-            position: absolute;
-            right: -150px;
-            top: 0;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 0 10px;
-            background: linear-gradient(to left, var(--danger-color), #d32f2f);
-            transition: right 0.3s ease;
-        }
-
-        .swipe-container.swiped .swipe-actions {
-            right: 0;
-        }
-
-        /* Quick actions toolbar */
-        .quick-actions {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            padding: 10px 16px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-around;
-            z-index: 1000;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-        }
-
-        @supports (-webkit-touch-callout: none) {
-            .quick-actions {
-                padding-bottom: max(10px, env(safe-area-inset-bottom));
-            }
-        }
-
-        .quick-action-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-            padding: 8px;
-            border-radius: 8px;
-            transition: all 0.2s;
-            cursor: pointer;
-            min-width: 60px;
-        }
-
-        .quick-action-btn.active {
-            color: var(--primary-color);
-            background-color: rgba(198, 40, 40, 0.1);
-        }
-
-        .quick-action-btn i {
-            font-size: 1.2rem;
-        }
-
-        /* Number input with increment/decrement buttons */
-        .number-input-group {
-            display: flex;
-            gap: 4px;
-        }
-
-        .number-input-group input {
-            flex: 1;
-            text-align: center;
-        }
-
-        .number-btn {
-            width: 44px;
-            padding: 0;
-            font-weight: bold;
-            font-size: 1.2rem;
-        }
-
-        /* Loading spinner */
-        .spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
 </head>
-<body>
+<body class="light-theme">
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar tema">
+        <i class="fas fa-moon"></i>
+        <i class="fas fa-sun"></i>
+    </button>
+
+    <!-- Header -->
     <header>
         <div class="container">
-            <h1><i class="fas fa-gift"></i> Controlador Lotería Navidad</h1>
-            <p>Gestiona tus apuestas y calcula tus probabilidades</p>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🎯</div>
+                    <div>
+                        <h1>Controlador de Lotería de Navidad</h1>
+                        <p class="subtitle">Gestiona tus apuestas de forma inteligente</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-chip">
+                        <i class="fas fa-ticket-alt"></i>
+                        <span id="total-bets">0</span> apuestas
+                    </div>
+                    <div class="stat-chip">
+                        <i class="fas fa-euro-sign"></i>
+                        <span id="total-investment">0€</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
-    <div class="container">
-        <!-- Sección Hero -->
-        <section class="hero">
-            <h2>Gestiona tus apuestas de forma inteligente</h2>
-            <p>Registra tus números, calcula tus probabilidades y gestiona tu inversión. Todos los datos se guardan automáticamente en tu dispositivo.</p>
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero-card">
+            <div class="hero-content">
+                <h2><i class="fas fa-star"></i> Bienvenido a tu gestor de lotería</h2>
+                <p>Registra tus números de la Lotería de Navidad, calcula probabilidades y gestiona tu inversión. Todo se guarda automáticamente en tu dispositivo.</p>
+                <div class="hero-features">
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Datos seguros en tu navegador</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-calculator"></i>
+                        <span>Cálculos de probabilidades en tiempo real</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-file-export"></i>
+                        <span>Importa y exporta tus datos</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-illustration">
+                <div class="lottery-ball">🎄</div>
+            </div>
         </section>
 
-        <!-- Formulario para añadir apuestas -->
-        <section class="section">
-            <h2><i class="fas fa-plus-circle"></i> Añadir Nueva Apuesta</h2>
-            <form id="bet-form">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="number">Número (0-99999)</label>
-                        <div class="number-input-group">
-                            <button type="button" class="btn btn-secondary number-btn" id="decrement-number">-</button>
-                            <input type="number" id="number" min="0" max="99999" required placeholder="Ej: 939 → 00939">
-                            <button type="button" class="btn btn-secondary number-btn" id="increment-number">+</button>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="amount">Importe jugado (€)</label>
-                        <input type="number" id="amount" min="0.01" step="0.01" required placeholder="Ej: 5.50">
-                    </div>
+        <!-- Quick Actions -->
+        <div class="quick-actions-bar">
+            <button class="quick-action" data-action="scroll-to-form">
+                <i class="fas fa-plus-circle"></i>
+                <span>Añadir Apuesta</span>
+            </button>
+            <button class="quick-action" data-action="generate-random">
+                <i class="fas fa-dice"></i>
+                <span>Número Aleatorio</span>
+            </button>
+            <button class="quick-action" data-action="scroll-to-stats">
+                <i class="fas fa-chart-bar"></i>
+                <span>Ver Estadísticas</span>
+            </button>
+            <button class="quick-action" data-action="export-data">
+                <i class="fas fa-download"></i>
+                <span>Exportar</span>
+            </button>
+        </div>
+
+        <!-- Form Section -->
+        <section class="card" id="form-section">
+            <div class="card-header">
+                <h2><i class="fas fa-edit"></i> Nueva Apuesta</h2>
+                <div class="card-actions">
+                    <button class="btn btn-icon" id="clear-form" title="Limpiar formulario">
+                        <i class="fas fa-eraser"></i>
+                    </button>
                 </div>
-                <div class="form-row">
+            </div>
+            
+            <form id="bet-form">
+                <div class="form-grid">
                     <div class="form-group">
-                        <label for="tag">Etiqueta (opcional)</label>
+                        <label for="number">
+                            <i class="fas fa-hashtag"></i> Número (0-99999)
+                        </label>
+                        <div class="input-with-actions">
+                            <input type="number" id="number" min="0" max="99999" required 
+                                   placeholder="Ej: 939 (se convertirá a 00939)">
+                            <div class="input-actions">
+                                <button type="button" class="btn btn-small" id="generate-number" title="Generar número aleatorio">
+                                    <i class="fas fa-dice"></i>
+                                </button>
+                                <button type="button" class="btn btn-small" id="decrement-number" title="Disminuir">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <button type="button" class="btn btn-small" id="increment-number" title="Aumentar">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="input-hint">Se formateará automáticamente a 5 dígitos</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">
+                            <i class="fas fa-euro-sign"></i> Importe (€)
+                        </label>
+                        <input type="number" id="amount" min="0.01" step="0.01" required 
+                               placeholder="Ej: 5.50">
+                        <div class="input-hint">Cantidad apostada en euros</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tag">
+                            <i class="fas fa-tag"></i> Etiqueta
+                        </label>
                         <select id="tag">
-                            <option value="">Sin etiqueta</option>
-                            <option value="Familia">Familia</option>
-                            <option value="Trabajo">Trabajo</option>
-                            <option value="Amigos">Amigos</option>
-                            <option value="Peña">Peña</option>
-                            <option value="Otro">Otro</option>
+                            <option value="">Seleccionar etiqueta</option>
+                            <option value="Familia">👨‍👩‍👧‍👦 Familia</option>
+                            <option value="Trabajo">💼 Trabajo</option>
+                            <option value="Amigos">👥 Amigos</option>
+                            <option value="Peña">🎉 Peña</option>
+                            <option value="Personal">👤 Personal</option>
+                            <option value="Otro">🔖 Otro</option>
                         </select>
                     </div>
+
                     <div class="form-group">
-                        <label for="notes">Notas (opcional)</label>
-                        <textarea id="notes" rows="2" placeholder="Observaciones..."></textarea>
+                        <label for="notes">
+                            <i class="fas fa-sticky-note"></i> Notas
+                        </label>
+                        <textarea id="notes" rows="2" placeholder="Observaciones sobre esta apuesta..."></textarea>
                     </div>
                 </div>
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> <span class="btn-text">Guardar Apuesta</span>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+                        <i class="fas fa-save"></i>
+                        <span>Guardar Apuesta</span>
                     </button>
-                    <button type="button" id="clear-form" class="btn btn-warning">
-                        <i class="fas fa-eraser"></i> <span class="btn-text">Limpiar</span>
-                    </button>
-                    <button type="button" id="quick-add" class="btn btn-secondary">
-                        <i class="fas fa-bolt"></i> <span class="btn-text">Rápido</span>
+                    <button type="button" class="btn btn-secondary" id="quick-add-btn">
+                        <i class="fas fa-bolt"></i>
+                        Añadir Rápido
                     </button>
                 </div>
             </form>
         </section>
 
-        <!-- Resumen y probabilidades -->
-        <section class="section">
-            <h2><i class="fas fa-chart-line"></i> Resumen de Inversión y Probabilidades</h2>
-            <div id="stats-container" class="stats-container">
-                <!-- Las tarjetas de estadísticas se insertarán aquí dinámicamente -->
+        <!-- Stats Section -->
+        <section class="card" id="stats-section">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-line"></i> Resumen y Probabilidades</h2>
+                <div class="card-actions">
+                    <button class="btn btn-icon" id="refresh-stats" title="Recalcular">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
             </div>
-            
-            <!-- Información de premios (colapsable) -->
+
+            <div class="stats-grid">
+                <!-- Las tarjetas de estadísticas se insertarán aquí -->
+            </div>
+
+            <!-- Prizes Info (Collapsible) -->
             <details class="prizes-info">
                 <summary>
-                    <i class="fas fa-info-circle"></i> Ver tabla de premios y probabilidades
+                    <i class="fas fa-info-circle"></i>
+                    <span>Ver tabla completa de premios y probabilidades</span>
+                    <i class="fas fa-chevron-down"></i>
                 </summary>
-                <div class="table-container">
-                    <table class="prizes-table">
-                        <thead>
-                            <tr>
-                                <th>Premio</th>
-                                <th>Cant.</th>
-                                <th>Premio/€</th>
-                                <th>Multi.</th>
-                                <th>% Benef.</th>
-                                <th>Prob.</th>
-                            </tr>
-                        </thead>
-                        <tbody id="prizes-table-body">
-                            <!-- Las filas de premios se insertarán aquí dinámicamente -->
-                        </tbody>
-                    </table>
+                <div class="prizes-content">
+                    <div class="table-responsive">
+                        <table class="prizes-table">
+                            <thead>
+                                <tr>
+                                    <th>Premio</th>
+                                    <th>Cantidad</th>
+                                    <th>Premio por €</th>
+                                    <th>Multiplicador</th>
+                                    <th>% Beneficio</th>
+                                    <th>Probabilidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prizes-table-body">
+                                <!-- Las filas de premios se insertarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="prizes-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Retorno esperado por €:</span>
+                            <span class="summary-value" id="ev-display">0.72€</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Porcentaje esperado:</span>
+                            <span class="summary-value negative" id="ev-percentage">-28%</span>
+                        </div>
+                        <div class="summary-note">
+                            <i class="fas fa-lightbulb"></i>
+                            Por cada euro apostado, se espera recuperar aproximadamente 
+                            <strong id="ev-amount">0.72€</strong> de media.
+                        </div>
+                    </div>
                 </div>
-                <p style="margin-top: 0.8rem; font-size: 0.8rem; color: var(--text-secondary);">
-                    <i class="fas fa-lightbulb"></i> El retorno esperado (EV) por cada euro jugado es de aproximadamente 
-                    <span id="ev-display">0.72€</span>. Esto significa que por cada euro apostado, se espera recuperar 
-                    <span id="ev-percentage">-28%</span> de media.
-                </p>
             </details>
         </section>
 
-        <!-- Tabla de apuestas -->
-        <section class="section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                <h2><i class="fas fa-list"></i> Mis Apuestas (<span id="bets-count">0</span>)</h2>
-                <div class="btn-group" style="margin-top: 0;">
-                    <button id="export-csv" class="btn btn-secondary btn-icon" title="Exportar CSV">
-                        <i class="fas fa-file-export"></i>
+        <!-- Bets Table Section -->
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-list"></i> Mis Apuestas</h2>
+                <div class="card-actions">
+                    <button class="btn btn-icon" id="export-csv" title="Exportar CSV">
+                        <i class="fas fa-file-csv"></i>
                     </button>
-                    <button id="export-excel" class="btn btn-success btn-icon" title="Exportar Excel">
+                    <button class="btn btn-icon" id="export-excel" title="Exportar Excel">
                         <i class="fas fa-file-excel"></i>
                     </button>
-                    <button id="import-csv" class="btn btn-warning btn-icon" title="Importar CSV">
+                    <button class="btn btn-icon" id="import-csv" title="Importar CSV">
                         <i class="fas fa-file-import"></i>
                     </button>
-                    <button id="delete-all" class="btn btn-danger btn-icon" title="Borrar Todo">
+                    <button class="btn btn-danger btn-icon" id="delete-all" title="Eliminar todas">
                         <i class="fas fa-trash-alt"></i>
                     </button>
                 </div>
             </div>
-            
-            <div id="bets-table-container" class="table-container">
-                <div id="empty-bets" class="empty-state">
-                    <i class="fas fa-ticket-alt"></i>
+
+            <div class="table-section">
+                <div class="empty-state" id="empty-bets">
+                    <div class="empty-icon">🎰</div>
                     <h3>No hay apuestas registradas</h3>
                     <p>Añade tu primera apuesta usando el formulario superior.</p>
+                    <button class="btn btn-primary" id="add-first-bet">
+                        <i class="fas fa-plus"></i> Añadir Primera Apuesta
+                    </button>
                 </div>
-                <table id="bets-table" style="display: none;">
-                    <thead>
-                        <tr>
-                            <th>Número</th>
-                            <th>Importe (€)</th>
-                            <th>Etiqueta</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="bets-table-body">
-                        <!-- Las filas se insertarán aquí dinámicamente -->
-                    </tbody>
-                </table>
+
+                <div class="table-responsive" id="bets-table-container" style="display: none;">
+                    <table class="bets-table" id="bets-table">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Importe</th>
+                                <th>Etiqueta</th>
+                                <th>Notas</th>
+                                <th class="actions-header">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bets-table-body">
+                            <!-- Las filas se insertarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer" id="table-footer" style="display: none;">
+                    <div class="footer-info">
+                        <span id="total-bets-count">0</span> apuestas · 
+                        <span id="table-total-amount">0€</span> total
+                    </div>
+                    <div class="footer-actions">
+                        <button class="btn btn-small" id="select-all">
+                            <i class="fas fa-check-square"></i> Seleccionar todo
+                        </button>
+                        <button class="btn btn-danger btn-small" id="delete-selected" disabled>
+                            <i class="fas fa-trash"></i> Eliminar seleccionadas
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Mensajes de alerta -->
-        <div id="alert-container"></div>
-    </div>
+        <!-- Quick Add Modal -->
+        <div class="modal" id="quick-add-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-bolt"></i> Añadir Rápido</h3>
+                    <button class="btn btn-icon close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="quick-numbers">Números (separados por comas o espacios)</label>
+                        <textarea id="quick-numbers" rows="4" 
+                                  placeholder="Ej: 123, 456, 789&#10;O: 123 456 789&#10;O rangos: 100-105"></textarea>
+                        <div class="input-hint">Puedes usar comas, espacios o rangos (ej: 100-105)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quick-amount">Importe por número (€)</label>
+                        <input type="number" id="quick-amount" min="0.01" step="0.01" value="5.00">
+                    </div>
 
-    <!-- Barra de acciones rápidas para móvil -->
-    <div class="quick-actions" id="quick-actions">
-        <button class="quick-action-btn" data-action="add">
-            <i class="fas fa-plus-circle"></i>
+                    <div class="form-group">
+                        <label for="quick-tag">Etiqueta</label>
+                        <select id="quick-tag">
+                            <option value="Rápido">⚡ Rápido</option>
+                            <option value="Familia">👨‍👩‍👧‍👦 Familia</option>
+                            <option value="Trabajo">💼 Trabajo</option>
+                            <option value="Amigos">👥 Amigos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary close-modal">Cancelar</button>
+                    <button class="btn btn-primary" id="quick-add-confirm">
+                        <i class="fas fa-check"></i> Añadir Apuestas
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container"></div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item" data-action="scroll-to-form">
+            <i class="fas fa-plus"></i>
             <span>Añadir</span>
         </button>
-        <button class="quick-action-btn" data-action="stats">
-            <i class="fas fa-chart-bar"></i>
+        <button class="nav-item" data-action="scroll-to-stats">
+            <i class="fas fa-chart-pie"></i>
             <span>Estadísticas</span>
         </button>
-        <button class="quick-action-btn" data-action="export">
+        <button class="nav-item" data-action="scroll-to-table">
+            <i class="fas fa-list"></i>
+            <span>Apuestas</span>
+        </button>
+        <button class="nav-item" data-action="export-data">
             <i class="fas fa-download"></i>
             <span>Exportar</span>
         </button>
-        <button class="quick-action-btn" data-action="import">
-            <i class="fas fa-upload"></i>
-            <span>Importar</span>
-        </button>
-    </div>
+    </nav>
 
-    <!-- Modal para añadir rápido -->
-    <div id="quick-add-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 20px;">
-        <div style="background: white; border-radius: var(--border-radius); padding: 1.5rem; max-width: 400px; width: 100%; max-height: 80vh; overflow-y: auto;">
-            <h3><i class="fas fa-bolt"></i> Añadir Rápido</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-secondary);">Añade múltiples números rápidamente</p>
-            
-            <div style="margin-bottom: 1rem;">
-                <label>Números (separados por comas)</label>
-                <textarea id="quick-numbers" placeholder="Ej: 123, 456, 789" rows="3"></textarea>
-            </div>
-            
-            <div style="margin-bottom: 1rem;">
-                <label>Importe por número (€)</label>
-                <input type="number" id="quick-amount" min="0.01" step="0.01" value="5.00">
-            </div>
-            
-            <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
-                <button id="quick-add-confirm" class="btn btn-primary" style="flex: 1;">
-                    <i class="fas fa-check"></i> Añadir
-                </button>
-                <button id="quick-add-cancel" class="btn btn-warning" style="flex: 1;">
-                    <i class="fas fa-times"></i> Cancelar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ============================
-        // CONSTANTES Y CONFIGURACIÓN
-        // ============================
-        const STORAGE_KEY = "loteriaNavidad_bets_v2";
-        const TOTAL_NUMBERS = 100000;
-        
-        const PRIZES = [
-            { id: "gordo", name: "El Gordo", count: 1, prizePerEuro: 20000 },
-            { id: "segundo", name: "Segundo", count: 1, prizePerEuro: 6250 },
-            { id: "tercero", name: "Tercero", count: 1, prizePerEuro: 2500 },
-            { id: "cuartos", name: "Cuartos", count: 2, prizePerEuro: 1000 },
-            { id: "quintos", name: "Quintos", count: 8, prizePerEuro: 300 },
-            { id: "pedreas", name: "Pedreas", count: 1794, prizePerEuro: 5 },
-            { id: "aproximacion1", name: "Aprox. 1º", count: 2, prizePerEuro: 100 },
-            { id: "aproximacion2", name: "Aprox. 2º", count: 2, prizePerEuro: 62.5 },
-            { id: "aproximacion3", name: "Aprox. 3º", count: 2, prizePerEuro: 48 },
-            { id: "centenas1", name: "Cent. 1º", count: 99, prizePerEuro: 5 },
-            { id: "centenas2", name: "Cent. 2º", count: 99, prizePerEuro: 5 },
-            { id: "centenas3", name: "Cent. 3º", count: 99, prizePerEuro: 5 },
-            { id: "centenas4", name: "Cent. 4º", count: 198, prizePerEuro: 5 },
-            { id: "dos_ultimas1", name: "2 últ. 1º", count: 999, prizePerEuro: 5 },
-            { id: "dos_ultimas2", name: "2 últ. 2º", count: 999, prizePerEuro: 5 },
-            { id: "dos_ultimas3", name: "2 últ. 3º", count: 999, prizePerEuro: 5 },
-            { id: "reintegros", name: "Reintegros", count: 9999, prizePerEuro: 1 }
-        ];
-        
-        // Tooltips para las estadísticas
-        const STAT_TOOLTIPS = {
-            totalInvestment: "Suma total de dinero apostado en todas tus apuestas.",
-            expectedReturnTotal: "Cantidad total que podrías esperar recuperar de media, basado en las probabilidades de premios.",
-            expectedValuePerEuro: "Valor esperado por cada euro apostado. Si es menor que 1, significa que a largo plazo se pierde dinero.",
-            expectedPercentage: "Porcentaje de retorno esperado sobre la inversión. Negativo significa pérdida esperada.",
-            distinctNumbers: "Cantidad de números diferentes que has jugado (sin contar duplicados).",
-            probabilityWinSomething: "Probabilidad aproximada de ganar al menos algún premio con tus números.",
-            probabilityLoseAll: "Probabilidad aproximada de no ganar ningún premio y perder toda la inversión."
-        };
-        
-        // ============================
-        // ESTADO Y VARIABLES GLOBALES
-        // ============================
-        let bets = [];
-        let editingId = null;
-        let touchStartX = 0;
-        let touchEndX = 0;
-        let currentSwipeId = null;
-        
-        // ============================
-        // FUNCIONES DE FORMATO Y UTILIDAD
-        // ============================
-        
-        function formatToFiveDigits(num) {
-            const intNum = parseInt(num);
-            if (intNum < 0 || intNum > 99999) {
-                throw new Error("El número debe estar entre 0 y 99999");
-            }
-            return intNum.toString().padStart(5, '0');
-        }
-        
-        function formatCurrency(amount) {
-            return new Intl.NumberFormat('es-ES', { 
-                style: 'currency', 
-                currency: 'EUR',
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }).format(amount);
-        }
-        
-        function formatPercentage(percentage) {
-            return percentage.toFixed(2) + '%';
-        }
-        
-        function showAlert(message, type = 'success', duration = 5000) {
-            const alertContainer = document.getElementById('alert-container');
-            
-            const alertEl = document.createElement('div');
-            alertEl.className = `alert alert-${type}`;
-            
-            let icon = 'check-circle';
-            if (type === 'danger') icon = 'exclamation-circle';
-            if (type === 'warning') icon = 'exclamation-triangle';
-            if (type === 'info') icon = 'info-circle';
-            
-            alertEl.innerHTML = `
-                <i class="fas fa-${icon}"></i>
-                <span>${message}</span>
-            `;
-            
-            alertContainer.appendChild(alertEl);
-            
-            setTimeout(() => {
-                if (alertEl.parentNode) {
-                    alertEl.style.opacity = '0';
-                    alertEl.style.transform = 'translateY(-10px)';
-                    setTimeout(() => alertEl.remove(), 300);
-                }
-            }, duration);
-        }
-        
-        // ============================
-        // FUNCIONES DE LOCALSTORAGE
-        // ============================
-        
-        function saveBetsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(bets));
-            } catch (error) {
-                console.error("Error al guardar en localStorage:", error);
-                showAlert("Error al guardar los datos. Puede que hayas excedido el límite de almacenamiento.", "danger");
-            }
-        }
-        
-        function loadBetsFromStorage() {
-            try {
-                const storedBets = localStorage.getItem(STORAGE_KEY);
-                if (storedBets) {
-                    bets = JSON.parse(storedBets);
-                }
-            } catch (error) {
-                console.error("Error al cargar desde localStorage:", error);
-                bets = [];
-            }
-        }
-        
-        // ============================
-        // FUNCIONES DE GESTIÓN DE APUESTAS
-        // ============================
-        
-        function addBet(betData) {
-            const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
-            
-            bets.push({
-                id,
-                ...betData
-            });
-            
-            saveBetsToStorage();
-            renderBetsTable();
-            updateStats();
-            
-            showAlert("Apuesta añadida correctamente");
-        }
-        
-        function updateBet(id, betData) {
-            const index = bets.findIndex(bet => bet.id === id);
-            
-            if (index !== -1) {
-                bets[index] = {
-                    id,
-                    ...betData
-                };
-                
-                saveBetsToStorage();
-                renderBetsTable();
-                updateStats();
-                
-                showAlert("Apuesta actualizada correctamente");
-            }
-        }
-        
-        function deleteBet(id) {
-            if (confirm("¿Eliminar esta apuesta?")) {
-                bets = bets.filter(bet => bet.id !== id);
-                saveBetsToStorage();
-                renderBetsTable();
-                updateStats();
-                showAlert("Apuesta eliminada");
-            }
-        }
-        
-        function deleteAllBets() {
-            if (bets.length === 0) {
-                showAlert("No hay apuestas para eliminar", "warning");
-                return;
-            }
-            
-            if (confirm(`¿Eliminar TODAS las ${bets.length} apuestas?`)) {
-                bets = [];
-                saveBetsToStorage();
-                renderBetsTable();
-                updateStats();
-                showAlert("Todas las apuestas han sido eliminadas", "danger");
-            }
-        }
-        
-        function startEditBet(id) {
-            const bet = bets.find(b => b.id === id);
-            
-            if (bet) {
-                editingId = id;
-                
-                document.getElementById('number').value = parseInt(bet.number);
-                document.getElementById('amount').value = bet.amount;
-                document.getElementById('tag').value = bet.tag || '';
-                document.getElementById('notes').value = bet.notes || '';
-                
-                const submitBtn = document.querySelector('#bet-form button[type="submit"]');
-                submitBtn.innerHTML = '<i class="fas fa-edit"></i> <span class="btn-text">Actualizar</span>';
-                submitBtn.classList.remove('btn-primary');
-                submitBtn.classList.add('btn-success');
-                
-                document.getElementById('number').focus();
-                document.getElementById('bet-form').scrollIntoView({ behavior: 'smooth' });
-                
-                showAlert("Editando apuesta...", "warning");
-            }
-        }
-        
-        function cancelEdit() {
-            editingId = null;
-            document.getElementById('bet-form').reset();
-            
-            const submitBtn = document.querySelector('#bet-form button[type="submit"]');
-            submitBtn.innerHTML = '<i class="fas fa-save"></i> <span class="btn-text">Guardar</span>';
-            submitBtn.classList.remove('btn-success');
-            submitBtn.classList.add('btn-primary');
-        }
-        
-        // ============================
-        // FUNCIONES DE CÁLCULO
-        // ============================
-        
-        function calculateExpectedValuePerEuro() {
-            let ev = 0;
-            for (const prize of PRIZES) {
-                const probability = prize.count / TOTAL_NUMBERS;
-                ev += probability * prize.prizePerEuro;
-            }
-            return ev;
-        }
-        
-        function calculateProbabilityOfNoPrize() {
-            let probabilityOfAnyPrize = 0;
-            for (const prize of PRIZES) {
-                probabilityOfAnyPrize += prize.count / TOTAL_NUMBERS;
-            }
-            return 1 - probabilityOfAnyPrize;
-        }
-        
-        function calculatePortfolioStats() {
-            if (bets.length === 0) {
-                return {
-                    totalInvestment: 0,
-                    expectedReturnTotal: 0,
-                    expectedValuePerEuro: calculateExpectedValuePerEuro(),
-                    expectedPercentage: 0,
-                    distinctNumbers: 0,
-                    probabilityWinSomething: 0,
-                    probabilityLoseAll: 0
-                };
-            }
-            
-            const totalInvestment = bets.reduce((sum, bet) => sum + parseFloat(bet.amount), 0);
-            const distinctNumbers = [...new Set(bets.map(bet => bet.number))].length;
-            const evPerEuro = calculateExpectedValuePerEuro();
-            const expectedReturnTotal = totalInvestment * evPerEuro;
-            const expectedPercentage = (evPerEuro - 1) * 100;
-            const probabilityNoPrize = calculateProbabilityOfNoPrize();
-            const probabilityLoseAll = Math.pow(probabilityNoPrize, distinctNumbers);
-            const probabilityWinSomething = 1 - probabilityLoseAll;
-            
-            return {
-                totalInvestment,
-                expectedReturnTotal,
-                expectedValuePerEuro: evPerEuro,
-                expectedPercentage,
-                distinctNumbers,
-                probabilityWinSomething,
-                probabilityLoseAll
-            };
-        }
-        
-        // ============================
-        // FUNCIONES DE RENDERIZADO UI
-        // ============================
-        
-        function renderBetsTable() {
-            const tableBody = document.getElementById('bets-table-body');
-            const table = document.getElementById('bets-table');
-            const emptyState = document.getElementById('empty-bets');
-            const betsCount = document.getElementById('bets-count');
-            
-            tableBody.innerHTML = '';
-            betsCount.textContent = bets.length;
-            
-            if (bets.length === 0) {
-                table.style.display = 'none';
-                emptyState.style.display = 'block';
-                return;
-            }
-            
-            emptyState.style.display = 'none';
-            table.style.display = 'table';
-            
-            const sortedBets = [...bets].sort((a, b) => a.number.localeCompare(b.number));
-            
-            sortedBets.forEach(bet => {
-                const row = document.createElement('tr');
-                row.setAttribute('data-id', bet.id);
-                
-                row.innerHTML = `
-                    <td><span class="number-badge">${bet.number}</span></td>
-                    <td><strong>${formatCurrency(parseFloat(bet.amount))}</strong></td>
-                    <td>${bet.tag ? `<span style="background: #e3f2fd; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">${bet.tag}</span>` : '<span style="color: #999;">—</span>'}</td>
-                    <td class="actions-cell">
-                        <button class="btn btn-warning btn-icon edit-btn" data-id="${bet.id}" title="Editar">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-danger btn-icon delete-btn" data-id="${bet.id}" title="Eliminar">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                `;
-                
-                tableBody.appendChild(row);
-            });
-            
-            // Event listeners para acciones
-            document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const id = e.currentTarget.getAttribute('data-id');
-                    startEditBet(id);
-                });
-            });
-            
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const id = e.currentTarget.getAttribute('data-id');
-                    deleteBet(id);
-                });
-            });
-            
-            // Configurar swipe para móvil
-            setupSwipeActions();
-        }
-        
-        function setupSwipeActions() {
-            const rows = document.querySelectorAll('#bets-table-body tr');
-            
-            rows.forEach(row => {
-                // Eliminar listeners previos
-                row.removeEventListener('touchstart', handleTouchStart);
-                row.removeEventListener('touchmove', handleTouchMove);
-                row.removeEventListener('touchend', handleTouchEnd);
-                
-                // Añadir nuevos listeners
-                row.addEventListener('touchstart', handleTouchStart, { passive: true });
-                row.addEventListener('touchmove', handleTouchMove, { passive: true });
-                row.addEventListener('touchend', handleTouchEnd);
-            });
-        }
-        
-        function handleTouchStart(e) {
-            touchStartX = e.touches[0].clientX;
-            currentSwipeId = e.target.closest('tr').getAttribute('data-id');
-        }
-        
-        function handleTouchMove(e) {
-            if (!currentSwipeId) return;
-            
-            touchEndX = e.touches[0].clientX;
-            const diff = touchStartX - touchEndX;
-            
-            // Si el deslizamiento es significativo hacia la izquierda
-            if (diff > 50) {
-                const row = document.querySelector(`tr[data-id="${currentSwipeId}"]`);
-                if (row && !row.classList.contains('swiped')) {
-                    row.classList.add('swiped');
-                }
-            }
-        }
-        
-        function handleTouchEnd() {
-            if (currentSwipeId) {
-                setTimeout(() => {
-                    const row = document.querySelector(`tr[data-id="${currentSwipeId}"]`);
-                    if (row) {
-                        row.classList.remove('swiped');
-                    }
-                    currentSwipeId = null;
-                }, 3000); // Auto-ocultar después de 3 segundos
-            }
-        }
-        
-        function updateStats() {
-            const statsContainer = document.getElementById('stats-container');
-            const stats = calculatePortfolioStats();
-            
-            statsContainer.innerHTML = '';
-            
-            const statCards = [
-                {
-                    id: 'totalInvestment',
-                    label: "Inversión Total",
-                    value: formatCurrency(stats.totalInvestment),
-                    icon: "euro-sign",
-                    color: "neutral"
-                },
-                {
-                    id: 'expectedReturnTotal',
-                    label: "Retorno Esperado",
-                    value: formatCurrency(stats.expectedReturnTotal),
-                    icon: "chart-line",
-                    color: stats.expectedReturnTotal > stats.totalInvestment ? "positive" : "negative"
-                },
-                {
-                    id: 'expectedValuePerEuro',
-                    label: "EV por €",
-                    value: stats.expectedValuePerEuro.toFixed(3) + "x",
-                    icon: "calculator",
-                    color: stats.expectedValuePerEuro > 1 ? "positive" : "negative"
-                },
-                {
-                    id: 'expectedPercentage',
-                    label: "% Esperado",
-                    value: formatPercentage(stats.expectedPercentage),
-                    icon: "percent",
-                    color: stats.expectedPercentage > 0 ? "positive" : "negative"
-                },
-                {
-                    id: 'distinctNumbers',
-                    label: "Números Únicos",
-                    value: stats.distinctNumbers.toString(),
-                    icon: "ticket-alt",
-                    color: "neutral"
-                },
-                {
-                    id: 'probabilityWinSomething',
-                    label: "Prob. Ganar",
-                    value: formatPercentage(stats.probabilityWinSomething * 100),
-                    icon: "trophy",
-                    color: "positive"
-                },
-                {
-                    id: 'probabilityLoseAll',
-                    label: "Prob. Perder",
-                    value: formatPercentage(stats.probabilityLoseAll * 100),
-                    icon: "exclamation-triangle",
-                    color: "negative"
-                }
-            ];
-            
-            statCards.forEach(stat => {
-                const card = document.createElement('div');
-                card.className = 'stat-card';
-                card.setAttribute('data-tooltip', STAT_TOOLTIPS[stat.id]);
-                
-                card.innerHTML = `
-                    <i class="fas fa-${stat.icon}" style="color: var(--${stat.color}-color);"></i>
-                    <div class="stat-value ${stat.color}">${stat.value}</div>
-                    <div class="stat-label">${stat.label}</div>
-                    <div class="stat-tooltip">${STAT_TOOLTIPS[stat.id]}</div>
-                `;
-                
-                // Tooltips para desktop (hover) y móvil (click)
-                if (window.innerWidth > 768) {
-                    card.addEventListener('mouseenter', () => {
-                        card.classList.add('tooltip-active');
-                    });
-                    card.addEventListener('mouseleave', () => {
-                        card.classList.remove('tooltip-active');
-                    });
-                } else {
-                    card.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        card.classList.toggle('tooltip-active');
-                    });
-                }
-                
-                statsContainer.appendChild(card);
-            });
-            
-            // Actualizar información de EV en la sección de premios
-            document.getElementById('ev-display').textContent = stats.expectedValuePerEuro.toFixed(2) + '€';
-            document.getElementById('ev-percentage').textContent = formatPercentage(stats.expectedPercentage);
-            
-            // Cerrar tooltips al hacer click fuera
-            document.addEventListener('click', () => {
-                document.querySelectorAll('.stat-card.tooltip-active').forEach(card => {
-                    card.classList.remove('tooltip-active');
-                });
-            });
-        }
-        
-        function renderPrizesTable() {
-            const tableBody = document.getElementById('prizes-table-body');
-            const evPerEuro = calculateExpectedValuePerEuro();
-            
-            tableBody.innerHTML = '';
-            
-            PRIZES.forEach(prize => {
-                const probability = prize.count / TOTAL_NUMBERS;
-                const netBenefit = prize.prizePerEuro - 1;
-                const percentageBenefit = netBenefit * 100;
-                const probabilityPercent = (probability * 100).toFixed(4);
-                
-                const row = document.createElement('tr');
-                const benefitClass = percentageBenefit > 0 ? "positive" : (percentageBenefit < 0 ? "negative" : "");
-                
-                row.innerHTML = `
-                    <td>${prize.name}</td>
-                    <td>${prize.count}</td>
-                    <td>${formatCurrency(prize.prizePerEuro)}</td>
-                    <td>${prize.prizePerEuro.toFixed(1)}x</td>
-                    <td class="${benefitClass}">${formatPercentage(percentageBenefit)}</td>
-                    <td>${probabilityPercent}%</td>
-                `;
-                
-                tableBody.appendChild(row);
-            });
-        }
-        
-        // ============================
-        // FUNCIONES DE IMPORTACIÓN/EXPORTACIÓN
-        // ============================
-        
-        function exportToCSV() {
-            if (bets.length === 0) {
-                showAlert("No hay apuestas para exportar", "warning");
-                return;
-            }
-            
-            const headers = ["numero", "importe", "etiqueta", "notas"];
-            const rows = bets.map(bet => [
-                bet.number,
-                bet.amount,
-                bet.tag || "",
-                `"${(bet.notes || "").replace(/"/g, '""')}"`
-            ]);
-            
-            const csvContent = [
-                headers.join(","),
-                ...rows.map(row => row.join(","))
-            ].join("\n");
-            
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `apuestas_loteria_${new Date().toISOString().slice(0,10)}.csv`);
-            link.style.visibility = "hidden";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            
-            showAlert(`Exportadas ${bets.length} apuestas a CSV`);
-        }
-        
-        function exportToExcel() {
-            if (bets.length === 0) {
-                showAlert("No hay apuestas para exportar", "warning");
-                return;
-            }
-            
-            try {
-                const wsData = [
-                    ["Número", "Importe (€)", "Etiqueta", "Notas"],
-                    ...bets.map(bet => [bet.number, parseFloat(bet.amount), bet.tag || "", bet.notes || ""])
-                ];
-                
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet(wsData);
-                XLSX.utils.book_append_sheet(wb, ws, "Apuestas");
-                XLSX.writeFile(wb, `apuestas_loteria_${new Date().toISOString().slice(0,10)}.xlsx`);
-                
-                showAlert(`Exportadas ${bets.length} apuestas a Excel`);
-            } catch (error) {
-                console.error("Error al exportar a Excel:", error);
-                showAlert("Error al exportar a Excel", "danger");
-            }
-        }
-        
-        function importFromCSV() {
-            const fileInput = document.createElement("input");
-            fileInput.type = "file";
-            fileInput.accept = ".csv,.txt";
-            
-            fileInput.addEventListener("change", (event) => {
-                const file = event.target.files[0];
-                if (!file) return;
-                
-                const reader = new FileReader();
-                
-                reader.onload = (e) => {
-                    try {
-                        const csvContent = e.target.result;
-                        const lines = csvContent.split("\n");
-                        
-                        if (lines.length < 1) {
-                            throw new Error("El archivo CSV está vacío");
-                        }
-                        
-                        const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
-                        const numIndex = headers.findIndex(h => h.includes("numero") || h.includes("número"));
-                        const amountIndex = headers.findIndex(h => h.includes("importe") || h.includes("amount") || h.includes("euro"));
-                        
-                        if (numIndex === -1 || amountIndex === -1) {
-                            throw new Error("El CSV debe contener 'numero' e 'importe'");
-                        }
-                        
-                        const tagIndex = headers.findIndex(h => h.includes("etiqueta") || h.includes("tag"));
-                        const notesIndex = headers.findIndex(h => h.includes("nota") || h.includes("note"));
-                        
-                        let importedCount = 0;
-                        let errorCount = 0;
-                        
-                        for (let i = 1; i < lines.length; i++) {
-                            if (lines[i].trim() === "") continue;
-                            
-                            try {
-                                const cells = lines[i].split(",");
-                                
-                                let rawNumber = cells[numIndex] ? cells[numIndex].trim().replace(/"/g, '') : "";
-                                let rawAmount = cells[amountIndex] ? cells[amountIndex].trim().replace(/"/g, '') : "";
-                                let tag = tagIndex !== -1 && cells[tagIndex] ? cells[tagIndex].trim().replace(/"/g, '') : "";
-                                let notes = notesIndex !== -1 && cells[notesIndex] ? cells[notesIndex].trim().replace(/"/g, '') : "";
-                                
-                                if (!rawNumber || isNaN(rawNumber)) {
-                                    errorCount++;
-                                    continue;
-                                }
-                                
-                                const amount = parseFloat(rawAmount);
-                                if (isNaN(amount) || amount <= 0) {
-                                    errorCount++;
-                                    continue;
-                                }
-                                
-                                const formattedNumber = formatToFiveDigits(rawNumber);
-                                
-                                addBet({
-                                    number: formattedNumber,
-                                    amount: amount,
-                                    tag: tag,
-                                    notes: notes
-                                });
-                                
-                                importedCount++;
-                                
-                            } catch (error) {
-                                errorCount++;
-                            }
-                        }
-                        
-                        let message = `Importadas ${importedCount} apuestas.`;
-                        if (errorCount > 0) {
-                            message += ` ${errorCount} errores.`;
-                        }
-                        
-                        showAlert(message, importedCount > 0 ? "success" : "warning");
-                        
-                    } catch (error) {
-                        showAlert(`Error: ${error.message}`, "danger");
-                    }
-                };
-                
-                reader.readAsText(file);
-            });
-            
-            fileInput.click();
-        }
-        
-        // ============================
-        // FUNCIONALIDADES ADICIONALES
-        // ============================
-        
-        function showQuickAddModal() {
-            const modal = document.getElementById('quick-add-modal');
-            modal.style.display = 'flex';
-            
-            // Poner foco en el textarea
-            setTimeout(() => {
-                document.getElementById('quick-numbers').focus();
-            }, 100);
-        }
-        
-        function hideQuickAddModal() {
-            const modal = document.getElementById('quick-add-modal');
-            modal.style.display = 'none';
-            document.getElementById('quick-numbers').value = '';
-            document.getElementById('quick-amount').value = '5.00';
-        }
-        
-        function processQuickAdd() {
-            const numbersInput = document.getElementById('quick-numbers').value;
-            const amount = parseFloat(document.getElementById('quick-amount').value);
-            
-            if (!numbersInput.trim()) {
-                showAlert("Introduce al menos un número", "warning");
-                return;
-            }
-            
-            if (isNaN(amount) || amount <= 0) {
-                showAlert("Importe inválido", "danger");
-                return;
-            }
-            
-            // Separar números por comas
-            const numberStrings = numbersInput.split(',').map(n => n.trim()).filter(n => n !== '');
-            
-            let addedCount = 0;
-            let errorCount = 0;
-            
-            numberStrings.forEach(numStr => {
-                try {
-                    const formattedNumber = formatToFiveDigits(numStr);
-                    
-                    addBet({
-                        number: formattedNumber,
-                        amount: amount,
-                        tag: "Rápido",
-                        notes: `Añadido rápidamente el ${new Date().toLocaleDateString()}`
-                    });
-                    
-                    addedCount++;
-                } catch (error) {
-                    errorCount++;
-                }
-            });
-            
-            hideQuickAddModal();
-            
-            let message = `Añadidas ${addedCount} apuestas.`;
-            if (errorCount > 0) {
-                message += ` ${errorCount} números inválidos.`;
-            }
-            
-            showAlert(message, addedCount > 0 ? "success" : "warning");
-        }
-        
-        // ============================
-        // INICIALIZACIÓN
-        // ============================
-        
-        function initApp() {
-            // Cargar apuestas
-            loadBetsFromStorage();
-            
-            // Renderizar UI
-            renderBetsTable();
-            updateStats();
-            renderPrizesTable();
-            
-            // Configurar formulario
-            const betForm = document.getElementById('bet-form');
-            betForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                
-                try {
-                    const rawNumber = document.getElementById('number').value;
-                    const amount = parseFloat(document.getElementById('amount').value);
-                    const tag = document.getElementById('tag').value.trim();
-                    const notes = document.getElementById('notes').value.trim();
-                    
-                    if (rawNumber === "" || isNaN(rawNumber)) {
-                        throw new Error("Número inválido");
-                    }
-                    
-                    if (isNaN(amount) || amount <= 0) {
-                        throw new Error("Importe inválido");
-                    }
-                    
-                    const formattedNumber = formatToFiveDigits(rawNumber);
-                    
-                    const betData = {
-                        number: formattedNumber,
-                        amount: amount,
-                        tag: tag,
-                        notes: notes
-                    };
-                    
-                    if (editingId) {
-                        updateBet(editingId, betData);
-                        cancelEdit();
-                    } else {
-                        addBet(betData);
-                        betForm.reset();
-                    }
-                    
-                } catch (error) {
-                    showAlert(error.message, "danger");
-                }
-            });
-            
-            // Botones de incremento/decremento
-            document.getElementById('increment-number').addEventListener('click', () => {
-                const input = document.getElementById('number');
-                let value = parseInt(input.value) || 0;
-                if (value < 99999) {
-                    input.value = value + 1;
-                }
-            });
-            
-            document.getElementById('decrement-number').addEventListener('click', () => {
-                const input = document.getElementById('number');
-                let value = parseInt(input.value) || 0;
-                if (value > 0) {
-                    input.value = value - 1;
-                }
-            });
-            
-            // Botón limpiar formulario
-            document.getElementById('clear-form').addEventListener('click', () => {
-                cancelEdit();
-                showAlert("Formulario limpiado", "info");
-            });
-            
-            // Botón añadir rápido
-            document.getElementById('quick-add').addEventListener('click', showQuickAddModal);
-            
-            // Modal de añadir rápido
-            document.getElementById('quick-add-confirm').addEventListener('click', processQuickAdd);
-            document.getElementById('quick-add-cancel').addEventListener('click', hideQuickAddModal);
-            
-            // Cerrar modal al hacer click fuera
-            document.getElementById('quick-add-modal').addEventListener('click', (e) => {
-                if (e.target.id === 'quick-add-modal') {
-                    hideQuickAddModal();
-                }
-            });
-            
-            // Exportar/Importar
-            document.getElementById('export-csv').addEventListener('click', exportToCSV);
-            document.getElementById('export-excel').addEventListener('click', exportToExcel);
-            document.getElementById('import-csv').addEventListener('click', importFromCSV);
-            document.getElementById('delete-all').addEventListener('click', deleteAllBets);
-            
-            // Barra de acciones rápidas para móvil
-            const quickActions = document.getElementById('quick-actions');
-            const quickActionBtns = quickActions.querySelectorAll('.quick-action-btn');
-            
-            quickActionBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const action = btn.getAttribute('data-action');
-                    
-                    // Remover clase active de todos los botones
-                    quickActionBtns.forEach(b => b.classList.remove('active'));
-                    // Añadir clase active al botón clickeado
-                    btn.classList.add('active');
-                    
-                    switch (action) {
-                        case 'add':
-                            document.getElementById('bet-form').scrollIntoView({ behavior: 'smooth' });
-                            document.getElementById('number').focus();
-                            break;
-                        case 'stats':
-                            document.querySelector('.section:nth-child(3)').scrollIntoView({ behavior: 'smooth' });
-                            break;
-                        case 'export':
-                            if (bets.length > 0) {
-                                exportToCSV();
-                            } else {
-                                showAlert("No hay apuestas para exportar", "warning");
-                            }
-                            break;
-                        case 'import':
-                            importFromCSV();
-                            break;
-                    }
-                    
-                    // Remover clase active después de 1 segundo
-                    setTimeout(() => {
-                        btn.classList.remove('active');
-                    }, 1000);
-                });
-            });
-            
-            // Ocultar barra de acciones en desktop
-            if (window.innerWidth > 768) {
-                quickActions.style.display = 'none';
-            }
-            
-            // Ajustar UI al cambiar tamaño de ventana
-            window.addEventListener('resize', () => {
-                quickActions.style.display = window.innerWidth > 768 ? 'none' : 'flex';
-            });
-            
-            // Mostrar mensaje de bienvenida
-            setTimeout(() => {
-                if (bets.length === 0) {
-                    showAlert("¡Añade tu primera apuesta!", "info");
-                } else {
-                    showAlert(`Cargadas ${bets.length} apuestas`, "success");
-                }
-            }, 800);
-            
-            // Prevenir zoom en inputs en iOS
-            document.addEventListener('touchstart', (e) => {
-                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
-                    document.body.style.zoom = "100%";
-                }
-            }, { passive: true });
-        }
-        
-        // Iniciar aplicación
-        document.addEventListener('DOMContentLoaded', initApp);
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
